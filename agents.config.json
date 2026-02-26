@@ -15,7 +15,7 @@
       "name": "Codex CLI",
       "type": "cli",
       "cliCommand": "codex",
-      "cliArgs": ["exec", "--quiet"],
+      "cliArgs": ["exec"],
       "cliInputMode": "arg",
       "timeout": 120000
     }
