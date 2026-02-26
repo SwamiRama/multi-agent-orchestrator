@@ -71,7 +71,7 @@ export class McpAgent implements AgentBackend {
       const result = await this.client!.callTool(
         { name: toolName, arguments: args },
         undefined,
-        { signal: controller.signal }
+        { signal: controller.signal, timeout },
       );
 
       if (result.isError) {
