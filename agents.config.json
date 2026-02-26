@@ -1,0 +1,23 @@
+{
+  "agents": [
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "type": "mcp",
+      "command": "npx",
+      "args": ["-y", "gemini-mcp-tool"],
+      "mcpTool": "ask-gemini",
+      "mcpPromptField": "prompt",
+      "timeout": 120000
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "type": "cli",
+      "cliCommand": "codex",
+      "cliArgs": ["exec", "--quiet"],
+      "cliInputMode": "arg",
+      "timeout": 120000
+    }
+  ]
+}
