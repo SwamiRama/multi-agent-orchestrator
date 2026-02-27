@@ -10,12 +10,18 @@ import type { AgentBackend } from "../agents/base.js";
 import { getAgent, getAllAgents, getAgentsByIds } from "../agents/registry.js";
 import { createSession, updateSession, getSession } from "../sessions.js";
 import { debateMode } from "./modes/debate.js";
-import { formatRoundResults, formatSynthesis } from "../format.js";
+import { reviewMode } from "./modes/review.js";
+import { quickMode } from "./modes/quick.js";
+import { formatRoundResults, formatSynthesis, formatQuickResults } from "../format.js";
 
 function getStrategy(mode: string): ModeStrategy {
   switch (mode) {
     case "debate":
       return debateMode;
+    case "review":
+      return reviewMode;
+    case "quick":
+      return quickMode;
     default:
       throw new Error(`Unknown mode: ${mode}`);
   }
@@ -153,6 +159,10 @@ export async function orchestrate(request: OrchestrationRequest): Promise<string
     await runRound(session, strategy, agents);
   }
 
+  if (strategy.skipSynthesis) {
+    return formatQuickResults(session);
+  }
+
   await runSynthesis(session, strategy, agents);
   return formatSynthesis(session);
 }
@@ -174,7 +184,7 @@ export async function orchestrateRespond(
   }
 
   if (session.currentRound >= session.totalRounds) {
-    // All rounds done, run synthesis
+    if (strategy.skipSynthesis) return formatQuickResults(session);
     await runSynthesis(session, strategy, agents);
     return formatSynthesis(session);
   }
@@ -183,7 +193,7 @@ export async function orchestrateRespond(
   const roundResult = await runRound(session, strategy, agents, claudeResponse);
 
   if (session.currentRound >= session.totalRounds) {
-    // Last round done, run synthesis
+    if (strategy.skipSynthesis) return formatQuickResults(session);
     await runSynthesis(session, strategy, agents);
     return formatSynthesis(session);
   }

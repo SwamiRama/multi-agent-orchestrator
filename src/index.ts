@@ -21,7 +21,7 @@ server.tool(
   "orchestrate",
   "Start a multi-agent orchestration (debate, review, analysis)",
   {
-    mode: z.enum(["debate"]).describe("Orchestration mode"),
+    mode: z.enum(["debate", "review", "quick"]).describe("Orchestration mode: debate (multi-round discussion), review (independent parallel reviews), quick (single-round, no synthesis)"),
     topic: z.string().describe("The topic or question to discuss"),
     agents: z.array(z.string()).optional().describe("Agent IDs to use (defaults to all)"),
     rounds: z.number().min(1).max(10).optional().describe("Number of rounds (default 2)"),
@@ -30,12 +30,13 @@ server.tool(
     context: z.string().optional().describe("Additional context to provide to agents"),
   },
   async (params) => {
+    const isQuick = params.mode === "quick";
     const result = await orchestrate({
       mode: params.mode,
       topic: params.topic,
       agents: params.agents,
-      rounds: params.rounds,
-      participate: params.participate ?? true,
+      rounds: isQuick ? 1 : params.rounds,
+      participate: isQuick ? false : (params.participate ?? true),
       systemPrompt: params.systemPrompt,
       context: params.context,
     });

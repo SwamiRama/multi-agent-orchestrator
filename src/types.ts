@@ -35,7 +35,7 @@ export type AgentStatus = {
   error?: string;
 };
 
-export const OrchestrationMode = z.enum(["debate"]);
+export const OrchestrationMode = z.enum(["debate", "review", "quick"]);
 export type OrchestrationMode = z.infer<typeof OrchestrationMode>;
 
 export type OrchestrationRequest = {
@@ -74,6 +74,8 @@ export type Session = {
 };
 
 export type ModeStrategy = {
+  skipSynthesis?: boolean;
+
   buildPrompt(params: {
     topic: string;
     round: number;

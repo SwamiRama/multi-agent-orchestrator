@@ -55,6 +55,27 @@ export function formatSynthesis(session: Session): string {
   return parts.join("\n");
 }
 
+export function formatQuickResults(session: Session): string {
+  const parts: string[] = [];
+
+  parts.push(`# Quick: ${session.request.topic}`);
+  parts.push("");
+
+  for (const round of session.rounds) {
+    for (const resp of round.responses) {
+      const header = resp.error
+        ? `**${resp.agentName}** (failed - ${resp.durationMs}ms)`
+        : `**${resp.agentName}** (${resp.durationMs}ms)`;
+      parts.push(`### ${header}`);
+      parts.push("");
+      parts.push(resp.content);
+      parts.push("");
+    }
+  }
+
+  return parts.join("\n");
+}
+
 export function formatAgentList(statuses: { id: string; name: string; type: string; connected: boolean; error?: string }[]): string {
   if (statuses.length === 0) return "No agents configured.";
 
